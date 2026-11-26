@@ -6,5 +6,9 @@
 vim.g.mapleader = " " -- <Leader> = Space
 vim.g.maplocalleader = "," -- <LocalLeader> = comma
 
+-- Editor options (lua/config/options.lua). Set before plugins load, so
+-- plugins start up seeing the final values.
+require("config.options")
+
 -- Bootstrap and configure the plugin manager (lua/config/lazy.lua).
 require("config.lazy")
