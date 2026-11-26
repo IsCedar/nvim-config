@@ -23,6 +23,10 @@ vim.o.signcolumn = "yes"
 -- One statusline at the bottom for all windows (default 2: one per window).
 vim.o.laststatus = 3
 
+-- Don't print "-- INSERT --" etc. on the command line; the statusline shows
+-- the mode.
+vim.o.showmode = false
+
 -- Don't wrap long lines (default on). linebreak and breakindent only take
 -- effect when wrap is turned back on: break at word boundaries and keep the
 -- wrapped part indented like the line it belongs to.

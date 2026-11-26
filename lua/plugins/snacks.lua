@@ -30,6 +30,8 @@ return {
     -- Highlight other uses of the symbol under the cursor, using the
     -- language server's answer (so it's active only where one is attached).
     words = {},
+    -- Draws the columns left of the text (see the option set in `config`).
+    statuscolumn = {},
   },
 
   -- Key mappings, in lazy.nvim's format: { lhs, rhs, mode = ..., desc = ... }
@@ -117,6 +119,13 @@ return {
   -- setup() itself; the toggles below need snacks to be set up first.
   config = function(_, opts)
     require("snacks").setup(opts)
+
+    -- 'statuscolumn' replaces Neovim's own layout of the sign, number and
+    -- fold columns. Snacks puts marks and diagnostics left of the line
+    -- number, git signs and closed-fold icons right of it, so a line can
+    -- show a diagnostic and a git change at the same time.
+    -- `%!expr` means: evaluate expr for each line and display the result.
+    vim.o.statuscolumn = [[%!v:lua.require'snacks.statuscolumn'.get()]]
 
     -- Toggles: each flips a setting and shows a notification with the new
     -- state. :map() creates the key mapping.

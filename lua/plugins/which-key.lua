@@ -11,6 +11,7 @@ return {
     -- Names for prefixes that have no mapping of their own. Without these,
     -- the popup shows a group only as "+N keymaps".
     spec = {
+      { "<Leader>b", group = "Buffers" },
       { "<Leader>f", group = "Find" },
       { "<Leader>g", group = "Git" },
       { "<Leader>l", group = "Language tools" },
