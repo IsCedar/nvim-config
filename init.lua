@@ -10,5 +10,9 @@ vim.g.maplocalleader = "," -- <LocalLeader> = comma
 -- plugins start up seeing the final values.
 require("config.options")
 
+-- Plugin-independent key mappings and autocommands.
+require("config.keymaps")
+require("config.autocmds")
+
 -- Bootstrap and configure the plugin manager (lua/config/lazy.lua).
 require("config.lazy")
