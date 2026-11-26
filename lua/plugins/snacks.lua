@@ -125,7 +125,27 @@ return {
     -- number, git signs and closed-fold icons right of it, so a line can
     -- show a diagnostic and a git change at the same time.
     -- `%!expr` means: evaluate expr for each line and display the result.
-    vim.o.statuscolumn = [[%!v:lua.require'snacks.statuscolumn'.get()]]
+    local statuscolumn = [[%!v:lua.require'snacks.statuscolumn'.get()]]
+    vim.o.statuscolumn = statuscolumn
+
+    -- A window can still end up with an empty 'statuscolumn' (for example
+    -- one that a plugin window opens a file into). Whenever a regular file
+    -- is shown in a regular window without it, set it for that window.
+    vim.api.nvim_create_autocmd("BufWinEnter", {
+      group = vim.api.nvim_create_augroup("user_statuscolumn", { clear = true }),
+      desc = "Keep the snacks statuscolumn in file windows",
+      callback = function(args)
+        local win = vim.api.nvim_get_current_win()
+        local is_file = vim.bo[args.buf].buftype == ""
+        -- relative ~= "" means a floating window (pickers, popups).
+        local is_float = vim.api.nvim_win_get_config(win).relative ~= ""
+        -- w:snacks_layout marks windows that belong to a picker layout.
+        local is_picker = vim.w[win].snacks_layout
+        if is_file and not is_float and not is_picker and vim.wo[win].statuscolumn == "" then
+          vim.wo[win].statuscolumn = statuscolumn
+        end
+      end,
+    })
 
     -- Toggles: each flips a setting and shows a notification with the new
     -- state. :map() creates the key mapping.
