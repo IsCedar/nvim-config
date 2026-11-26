@@ -80,6 +80,28 @@ return {
     -- about it so they can update imports.
     { "<Leader>R", function() Snacks.rename.rename_file() end, desc = "Rename file" },
 
+    -- Terminal -------------------------------------------------------------
+    -- Snacks.terminal() toggles: hidden terminals keep running and come
+    -- back as they were. A count picks a different terminal (2<C-'>).
+    -- Inside: <Esc><Esc> leaves terminal mode, then `q` hides the window.
+    { "<C-'>", function() Snacks.terminal() end, mode = { "n", "t" }, desc = "Toggle terminal" },
+    -- Same as <C-'>, for terminals that don't send Ctrl+' to Neovim.
+    { "<F7>", function() Snacks.terminal() end, mode = { "n", "t" }, desc = "Toggle terminal" },
+    { "<Leader>th", function() Snacks.terminal() end, desc = "Terminal (below)" },
+    -- Snacks tells terminals apart by command, cwd, env and count, not by
+    -- window position. A marker variable in `env` makes the floating and the
+    -- right-hand terminal separate from the one at the bottom.
+    {
+      "<Leader>tf",
+      function() Snacks.terminal(nil, { env = { SNACKS_TERMINAL = "float" }, win = { position = "float" } }) end,
+      desc = "Terminal (float)",
+    },
+    {
+      "<Leader>tv",
+      function() Snacks.terminal(nil, { env = { SNACKS_TERMINAL = "right" }, win = { position = "right" } }) end,
+      desc = "Terminal (right)",
+    },
+
     -- References (words) ---------------------------------------------------
     -- v:count1 is the count typed before the key (1 if none), so 3]r jumps
     -- three references ahead.
