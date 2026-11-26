@@ -32,6 +32,11 @@ return {
     words = {},
     -- Draws the columns left of the text (see the option set in `config`).
     statuscolumn = {},
+    -- Files over 1.5 MB, or with very long lines, get the filetype "bigfile"
+    -- instead of their real one. Everything started per filetype (language
+    -- servers, tree-sitter, ...) then stays off, and only plain syntax
+    -- highlighting is used, so the file opens without freezing.
+    bigfile = {},
   },
 
   -- Key mappings, in lazy.nvim's format: { lhs, rhs, mode = ..., desc = ... }

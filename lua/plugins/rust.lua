@@ -27,6 +27,8 @@ return {
             -- <LocalLeader> (comma) is meant for filetype-specific mappings.
             bmap("<LocalLeader>r", function() vim.cmd.RustLsp("runnables") end, "Runnables")
             bmap("<LocalLeader>t", function() vim.cmd.RustLsp("testables") end, "Testables")
+            -- Pick a binary or test target and run it under the debugger.
+            bmap("<LocalLeader>D", function() vim.cmd.RustLsp("debuggables") end, "Debuggables")
             bmap("<LocalLeader>e", function() vim.cmd.RustLsp({ "explainError", "current" }) end, "Explain error")
             bmap("<LocalLeader>d", function() vim.cmd.RustLsp({ "renderDiagnostic", "current" }) end, "Render diagnostic")
             bmap("<LocalLeader>m", function() vim.cmd.RustLsp("expandMacro") end, "Expand macro")

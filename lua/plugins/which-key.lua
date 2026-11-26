@@ -12,6 +12,8 @@ return {
     -- the popup shows a group only as "+N keymaps".
     spec = {
       { "<Leader>b", group = "Buffers" },
+      { "<Leader>d", group = "Debugger" },
+      { "<Leader>S", group = "Session" },
       { "<Leader>f", group = "Find" },
       { "<Leader>g", group = "Git" },
       { "<Leader>l", group = "Language tools" },

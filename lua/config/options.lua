@@ -81,6 +81,10 @@ vim.o.undofile = true
 -- Quitting with unsaved changes asks "Save changes?" instead of failing with E37.
 vim.o.confirm = true
 
+-- Leave empty windows ("blank") and terminal windows out of saved sessions:
+-- neither can be restored to anything useful.
+vim.opt.sessionoptions:remove({ "blank", "terminal" })
+
 -- Folding ----------------------------------------------------------------------
 -- Where folds come from is set per buffer (see lua/plugins/treesitter.lua);
 -- these only control how they behave.

@@ -15,6 +15,24 @@ return {
       { "<Leader>pm", "<Cmd>Mason<CR>", desc = "Mason installer" },
     },
     opts = {},
+    config = function(_, opts)
+      require("mason").setup(opts)
+
+      -- mason-lspconfig (below) only installs language servers. Other tools
+      -- (debug adapters, formatters, ...) are listed here and installed in
+      -- the background if missing.
+      local tools = { "codelldb" }
+      local registry = require("mason-registry")
+      -- refresh() loads the package list first; the callback runs after.
+      registry.refresh(function()
+        for _, name in ipairs(tools) do
+          local pkg = registry.get_package(name)
+          if not pkg:is_installed() then
+            pkg:install()
+          end
+        end
+      end)
+    end,
   },
 
   -- Ready-made configs: one file per server under its lsp/ directory
