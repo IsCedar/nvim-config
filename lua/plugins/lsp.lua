@@ -1,6 +1,13 @@
--- Language servers: install them (mason), know how to start them
--- (nvim-lspconfig), and start them for the right files (mason-lspconfig).
+-- Language servers and other external tools: install them (mason), know how
+-- to start them (nvim-lspconfig), and start them for the right files
+-- (mason-lspconfig). Nothing language-specific is listed here: each language
+-- file in lua/plugins/ adds its own entries to the lists and tables below.
 -- Key mappings and diagnostics are in lua/config/lsp.lua.
+--
+-- How the adding works: when several specs name the same plugin, lazy.nvim
+-- merges their `opts`. Tables are merged key by key, but a list from a later
+-- spec would replace an earlier one. Keys listed in `opts_extend` are lists
+-- that get appended to instead.
 
 return {
   -- Package manager for external tools (language servers, formatters,
@@ -14,14 +21,18 @@ return {
     keys = {
       { "<Leader>pm", "<Cmd>Mason<CR>", desc = "Mason installer" },
     },
-    opts = {},
+    opts_extend = { "ensure_installed" },
+    opts = {
+      -- Tools that aren't language servers (debug adapters, formatters, ...)
+      -- to install in the background if missing. This key is ours, not
+      -- mason's, so it is taken out before calling setup().
+      ensure_installed = {},
+    },
     config = function(_, opts)
+      local tools = opts.ensure_installed
+      opts.ensure_installed = nil
       require("mason").setup(opts)
 
-      -- mason-lspconfig (below) only installs language servers. Other tools
-      -- (debug adapters, formatters, ...) are listed here and installed in
-      -- the background if missing.
-      local tools = { "codelldb" }
       local registry = require("mason-registry")
       -- refresh() loads the package list first; the callback runs after.
       registry.refresh(function()
@@ -36,8 +47,8 @@ return {
   },
 
   -- Ready-made configs: one file per server under its lsp/ directory
-  -- (lsp/lua_ls.lua, ...) with the command, filetypes and root markers.
-  -- Neovim reads them automatically; this plugin has no setup().
+  -- (command, filetypes and root markers). Neovim reads them automatically;
+  -- this plugin has no setup().
   { "neovim/nvim-lspconfig", lazy = true },
 
   -- Connects the two: installs servers by their lspconfig names, and calls
@@ -54,41 +65,25 @@ return {
       -- every server (vim.lsp.config("*")) before any of them start.
       "saghen/blink.cmp",
     },
+    opts_extend = { "ensure_installed", "automatic_enable.exclude" },
     opts = {
-      -- Installed automatically if missing.
-      ensure_installed = { "lua_ls" },
-      -- rust-analyzer is started by rustaceanvim (lua/plugins/rust.lua);
-      -- enabling it here as well would attach two copies to each Rust file.
-      automatic_enable = { exclude = { "rust_analyzer" } },
+      -- Servers to install automatically if missing.
+      ensure_installed = {},
+      -- Installed servers are enabled automatically, except these (for
+      -- servers that a language plugin starts by itself).
+      automatic_enable = { exclude = {} },
+      -- Per-server settings, keyed by lspconfig name. This key is ours, not
+      -- mason-lspconfig's: each entry is passed to vim.lsp.config(name, cfg),
+      -- which merges it into the server's config from nvim-lspconfig.
+      servers = {},
     },
     config = function(_, opts)
-      -- vim.lsp.config(name, cfg) merges cfg into the server's config from
-      -- nvim-lspconfig; it must be set before the server starts.
-      vim.lsp.config("lua_ls", {
-        settings = {
-          Lua = {
-            -- Don't let the server reformat Lua files on save.
-            format = { enable = false },
-          },
-        },
-      })
+      -- vim.lsp.config() must run before the server starts.
+      for name, cfg in pairs(opts.servers) do
+        vim.lsp.config(name, cfg)
+      end
+      opts.servers = nil
       require("mason-lspconfig").setup(opts)
     end,
-  },
-
-  -- Makes lua_ls understand Neovim's Lua API (vim.*) and installed plugins
-  -- while editing this config. Libraries are added only when the code uses
-  -- them, which keeps the server fast.
-  {
-    "folke/lazydev.nvim",
-    ft = "lua",
-    opts = {
-      library = {
-        -- Types for vim.uv (libuv bindings), loaded once "vim.uv" appears.
-        { path = "${3rd}/luv/library", words = { "vim%.uv" } },
-        -- Types for the global `Snacks` table.
-        { path = "snacks.nvim", words = { "Snacks" } },
-      },
-    },
   },
 }

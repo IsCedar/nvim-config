@@ -35,12 +35,13 @@ return {
     signature = { enabled = true },
 
     sources = {
-      default = { "lazydev", "lsp", "path", "snippets", "buffer" },
-      providers = {
-        -- Completion for Neovim's Lua API from lazydev (only in Lua files).
-        -- score_offset ranks its items above the others.
-        lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", score_offset = 100 },
-      },
+      -- Where suggestions come from. Language files in lua/plugins/ can
+      -- append extra sources and define them under `providers`.
+      default = { "lsp", "path", "snippets", "buffer" },
     },
   },
+
+  -- Lets other specs append to sources.default instead of replacing it
+  -- (see the note on opts_extend in lua/plugins/lsp.lua).
+  opts_extend = { "sources.default" },
 }

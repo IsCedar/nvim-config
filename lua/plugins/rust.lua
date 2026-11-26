@@ -1,6 +1,24 @@
--- Rust support: rust-analyzer integration and Cargo.toml dependency info.
+-- Rust: rust-analyzer integration, debugging, and Cargo.toml dependency info.
 
 return {
+  -- Entries for the shared lists in lsp.lua and treesitter.lua.
+  {
+    "mason-org/mason.nvim",
+    -- Debug adapter. rustaceanvim finds it in mason's directory and sets up
+    -- nvim-dap with it.
+    opts = { ensure_installed = { "codelldb" } },
+  },
+  {
+    "mason-org/mason-lspconfig.nvim",
+    -- rust-analyzer is started by rustaceanvim (below); enabling it here as
+    -- well would attach two copies to each Rust file.
+    opts = { automatic_enable = { exclude = { "rust_analyzer" } } },
+  },
+  {
+    "nvim-treesitter/nvim-treesitter",
+    opts = { ensure_installed = { "rust" } },
+  },
+
   -- Starts rust-analyzer for Rust files and adds Rust-specific commands
   -- (:RustLsp runnables, expandMacro, explainError, ...). rust-analyzer
   -- itself is not installed here; it is found on PATH.

@@ -7,10 +7,6 @@
 -- other languages, together with the query files that tell Neovim what to
 -- highlight. Compiling needs the `tree-sitter` CLI and a C compiler.
 
--- Parsers to install on top of the ones Neovim ships. Add a language here
--- (or run `:TSInstall <lang>` once) to support it.
-local parsers = { "rust", "toml" }
-
 return {
   "nvim-treesitter/nvim-treesitter",
   branch = "main",
@@ -20,10 +16,19 @@ return {
   -- too: each plugin version expects specific parser versions.
   build = ":TSUpdate",
 
-  config = function()
+  -- Language files in lua/plugins/ append their parsers to this list
+  -- (see the note on opts_extend in lua/plugins/lsp.lua).
+  opts_extend = { "ensure_installed" },
+  opts = {
+    -- Parsers to install on top of the ones Neovim ships. General-purpose
+    -- formats go here. This key is ours: nvim-treesitter doesn't read it.
+    ensure_installed = { "toml" },
+  },
+
+  config = function(_, opts)
     -- Runs in the background, and does nothing for parsers already installed.
     -- Parsers and queries go to stdpath("data")/site.
-    require("nvim-treesitter").install(parsers)
+    require("nvim-treesitter").install(opts.ensure_installed)
 
     -- Features are not switched on automatically; do it for every buffer
     -- whose filetype has a parser.

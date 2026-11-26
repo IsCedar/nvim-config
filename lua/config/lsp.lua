@@ -1,7 +1,7 @@
 -- Language server behaviour that uses only Neovim's built-in LSP client:
 -- how diagnostics look, key mappings for buffers with a server attached, and
 -- format on save. Which servers run, and how they're installed, is set up in
--- lua/plugins/lsp.lua.
+-- lua/plugins/lsp.lua and the language files next to it.
 --
 -- Neovim already maps these whenever a server attaches (`:help lsp-defaults`):
 --   K       hover documentation        grn  rename
