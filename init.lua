@@ -1,0 +1,10 @@
+-- Entry point. Neovim runs this file first on every start.
+-- Keep it short: set the things that must exist before any plugin loads,
+-- then hand over to the modules under lua/config/.
+
+-- Leader keys must be set BEFORE lazy.nvim loads plugins.
+vim.g.mapleader = " " -- <Leader> = Space
+vim.g.maplocalleader = "," -- <LocalLeader> = comma
+
+-- Bootstrap and configure the plugin manager (lua/config/lazy.lua).
+require("config.lazy")
