@@ -57,9 +57,8 @@ require("lazy").setup({
   performance = {
     rtp = {
       -- Built-in runtime plugins we never use; skipping them speeds up startup.
-      -- netrwPlugin (the built-in file browser behind `nvim .` and :Explore)
-      -- is deliberately kept.
       disabled_plugins = {
+        "netrwPlugin", -- file browser, replaced by snacks.explorer
         "gzip", -- edit .gz files in place
         "tarPlugin", -- browse .tar archives
         "zipPlugin", -- browse .zip archives

@@ -1,0 +1,97 @@
+-- snacks.nvim: many small modules in one plugin.
+-- A module is enabled by giving it a table in `opts`, even an empty one;
+-- modules left out stay off. `:checkhealth snacks` lists what's active.
+
+return {
+  "folke/snacks.nvim",
+  -- Some modules hook into startup (the dashboard draws the first screen,
+  -- the explorer takes over directory buffers), so load immediately and
+  -- early (default priority is 50).
+  lazy = false,
+  priority = 1000,
+
+  opts = {
+    -- Start screen when Neovim opens without a file.
+    dashboard = {},
+    -- Fuzzy finder for files, text, buffers, help, ...
+    -- It also replaces vim.ui.select, so any "pick one of these" prompt
+    -- from Neovim or another plugin opens in the same picker.
+    picker = {},
+    -- File tree in a side window. Also opens instead of a directory buffer,
+    -- e.g. `nvim .` or `:e some/dir/`.
+    explorer = {},
+    -- vim.notify messages appear as floating windows (top right) and are
+    -- kept in a history.
+    notifier = {},
+    -- vim.ui.input prompts appear as a small floating window.
+    input = {},
+    -- Indent guides, with the block around the cursor highlighted.
+    indent = {},
+  },
+
+  -- Key mappings, in lazy.nvim's format: { lhs, rhs, mode = ..., desc = ... }
+  -- (mode defaults to normal). The rhs functions look up the global `Snacks`
+  -- only when the key is pressed, by which time setup() has created it.
+  keys = {
+    -- Find -----------------------------------------------------------------
+    { "<Leader>ff", function() Snacks.picker.files() end, desc = "Find files" },
+    {
+      "<Leader>fF",
+      function() Snacks.picker.files({ hidden = true, ignored = true }) end,
+      desc = "Find all files (incl. hidden and ignored)",
+    },
+    { "<Leader>fw", function() Snacks.picker.grep() end, desc = "Find words" },
+    {
+      "<Leader>fW",
+      function() Snacks.picker.grep({ hidden = true, ignored = true }) end,
+      desc = "Find words in all files",
+    },
+    -- In visual mode this searches for the selected text instead.
+    { "<Leader>fc", function() Snacks.picker.grep_word() end, mode = { "n", "x" }, desc = "Find word under cursor" },
+    { "<Leader>fb", function() Snacks.picker.buffers() end, desc = "Find buffers" },
+    { "<Leader>fo", function() Snacks.picker.recent() end, desc = "Find recent files" },
+    { "<Leader>fl", function() Snacks.picker.lines() end, desc = "Find lines in buffer" },
+    { "<Leader>fh", function() Snacks.picker.help() end, desc = "Find help" },
+    { "<Leader>fk", function() Snacks.picker.keymaps() end, desc = "Find keymaps" },
+    { "<Leader>fC", function() Snacks.picker.commands() end, desc = "Find commands" },
+    { "<Leader>fn", function() Snacks.picker.notifications() end, desc = "Find notifications" },
+    { "<Leader>fu", function() Snacks.picker.undo() end, desc = "Find undo history" },
+    {
+      "<Leader>fa",
+      function() Snacks.picker.files({ cwd = vim.fn.stdpath("config") }) end,
+      desc = "Find config files",
+    },
+    { "<Leader>f<CR>", function() Snacks.picker.resume() end, desc = "Resume last search" },
+
+    -- Explorer -------------------------------------------------------------
+    -- Opening a picker whose source is already open closes it instead,
+    -- so the same key toggles the tree.
+    { "<Leader>e", function() Snacks.explorer() end, desc = "Toggle explorer" },
+
+    -- Buffers and files ----------------------------------------------------
+    -- Unlike :bdelete, this keeps the window open and shows another buffer
+    -- in it, so the split layout survives.
+    { "<Leader>c", function() Snacks.bufdelete() end, desc = "Close buffer" },
+    { "<Leader>C", function() Snacks.bufdelete({ force = true }) end, desc = "Force close buffer" },
+    -- Renames the file on disk and the buffer, then tells language servers
+    -- about it so they can update imports.
+    { "<Leader>R", function() Snacks.rename.rename_file() end, desc = "Rename file" },
+
+    -- Misc -----------------------------------------------------------------
+    { "<Leader>h", function() Snacks.dashboard() end, desc = "Home screen" },
+    { "<Leader>uD", function() Snacks.notifier.hide() end, desc = "Dismiss notifications" },
+  },
+
+  -- With `config` defined, lazy passes `opts` here instead of calling
+  -- setup() itself; the toggles below need snacks to be set up first.
+  config = function(_, opts)
+    require("snacks").setup(opts)
+
+    -- Toggles: each flips a setting and shows a notification with the new
+    -- state. :map() creates the key mapping.
+    Snacks.toggle.option("wrap", { name = "Wrap" }):map("<Leader>uw")
+    Snacks.toggle.option("spell", { name = "Spell check" }):map("<Leader>us")
+    Snacks.toggle.line_number():map("<Leader>un")
+    Snacks.toggle.indent():map("<Leader>u|")
+  end,
+}
