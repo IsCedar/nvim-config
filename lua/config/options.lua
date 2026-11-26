@@ -77,6 +77,18 @@ vim.o.undofile = true
 -- Quitting with unsaved changes asks "Save changes?" instead of failing with E37.
 vim.o.confirm = true
 
+-- Folding ----------------------------------------------------------------------
+-- Where folds come from is set per buffer (see lua/plugins/treesitter.lua);
+-- these only control how they behave.
+
+-- Folds deeper than this level start closed. 99 = open everything when a file
+-- opens; close folds yourself with zc / zM.
+vim.o.foldlevel = 99
+
+-- A closed fold shows its first line with normal highlighting, instead of the
+-- default "+-- 12 lines: ..." summary.
+vim.o.foldtext = ""
+
 -- Windows ----------------------------------------------------------------------
 
 -- :split opens below and :vsplit opens to the right (defaults: above / left).
