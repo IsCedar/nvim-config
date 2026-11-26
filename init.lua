@@ -14,5 +14,8 @@ require("config.options")
 require("config.keymaps")
 require("config.autocmds")
 
+-- Diagnostics, LSP key mappings and format on save.
+require("config.lsp")
+
 -- Bootstrap and configure the plugin manager (lua/config/lazy.lua).
 require("config.lazy")

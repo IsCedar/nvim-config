@@ -27,6 +27,9 @@ return {
     input = {},
     -- Indent guides, with the block around the cursor highlighted.
     indent = {},
+    -- Highlight other uses of the symbol under the cursor, using the
+    -- language server's answer (so it's active only where one is attached).
+    words = {},
   },
 
   -- Key mappings, in lazy.nvim's format: { lhs, rhs, mode = ..., desc = ... }
@@ -77,6 +80,12 @@ return {
     -- about it so they can update imports.
     { "<Leader>R", function() Snacks.rename.rename_file() end, desc = "Rename file" },
 
+    -- References (words) ---------------------------------------------------
+    -- v:count1 is the count typed before the key (1 if none), so 3]r jumps
+    -- three references ahead.
+    { "]r", function() Snacks.words.jump(vim.v.count1) end, desc = "Next reference" },
+    { "[r", function() Snacks.words.jump(-vim.v.count1) end, desc = "Previous reference" },
+
     -- Misc -----------------------------------------------------------------
     { "<Leader>h", function() Snacks.dashboard() end, desc = "Home screen" },
     { "<Leader>uD", function() Snacks.notifier.hide() end, desc = "Dismiss notifications" },
@@ -93,5 +102,19 @@ return {
     Snacks.toggle.option("spell", { name = "Spell check" }):map("<Leader>us")
     Snacks.toggle.line_number():map("<Leader>un")
     Snacks.toggle.indent():map("<Leader>u|")
+    Snacks.toggle.diagnostics():map("<Leader>ud")
+    -- Inline type and parameter-name hints from the language server.
+    Snacks.toggle.inlay_hints():map("<Leader>uh")
+    -- A custom toggle: get() reports the current state, set() applies a new
+    -- one. vim.g.autoformat is read by the format-on-save autocmd in
+    -- lua/config/lsp.lua.
+    Snacks.toggle
+      .new({
+        id = "autoformat",
+        name = "Format on save",
+        get = function() return vim.g.autoformat ~= false end,
+        set = function(state) vim.g.autoformat = state end,
+      })
+      :map("<Leader>uf")
   end,
 }
